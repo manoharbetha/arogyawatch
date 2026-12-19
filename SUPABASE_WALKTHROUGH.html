@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ArogyaWatch AI · Connect Supabase</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f7;color:#183546;font:16px/1.55 'Segoe UI',system-ui,sans-serif}
+header{border-bottom:1px solid #dce6e8;background:white}header div{display:flex;align-items:center;gap:10px;max-width:1140px;margin:auto;padding:20px 24px}header b{font-size:20px;letter-spacing:-.7px}
+header b span,a{color:#006e65}header small{margin-left:auto;color:#536e78}header i{background:#08776d;height:28px;width:28px;border-radius:9px;color:white;display:grid;place-items:center;font: bold 21px/1 sans-serif}
+main{max-width:1140px;display:grid;grid-template-columns:245px minmax(0,1fr);gap:32px;margin:32px auto;padding:0 24px}
+aside{position:sticky;top:20px;align-self:start}nav{display:grid;gap:5px}button{cursor:pointer;padding:11px 16px;font:600 14px/1.4 'Segoe UI',system-ui,sans-serif;border-radius:9px;border:1px solid #cadadd;color:#163549;background:white}
+button:hover{border-color:#00756c;color:#006058}button:focus-visible,a:focus-visible{outline:3px solid #feb841;outline-offset:3px}nav button{text-align:left;background:none;border-color:transparent;padding:11px 12px;display:flex;align-items:center;gap:10px}
+nav span{border:1px solid #c4d6dc;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:13px}
+nav button[aria-current=step]{color:#00645f;background:#dbefec}nav button[aria-current=step] span,.next{background:#006e65;color:white;border-color:#006e65}.next:hover{background:#035952;color:white}
+aside p{font-size:14px;color:#536e78;margin:22px 12px}
+article{background:white;border:1px solid #dbe6e7;border-radius:18px;padding:clamp(20px,4vw,40px);min-width:0;box-shadow:0 10px 28px #1d435507}
+h1{max-width:22em;font-size:clamp(25px,3vw,34px);letter-spacing:-1px;line-height:1.15;margin:12px 0 22px}h2{font-size:19px;margin-top:25px;letter-spacing:-.2px}li{padding:3px 0}ol,ul{padding-left:24px}
+section{display:none}section.current{display:block}.step,label{font-size:12px;font-weight:700;letter-spacing:1.2px;color:#006b61;text-transform:uppercase}
+.note{background:#eaf7f4;border-left:4px solid #1c9683;padding:14px 18px;margin:18px 0;border-radius:4px 10px 10px 4px}
+.tip{background:#fff6e3;border-color:#cc9123}code,pre{font:14px/1.55 Consolas,monospace}code{background:#eef3f6;padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+.block{border:1px solid #dae4e7;border-radius:10px;margin:16px 0 20px;overflow:hidden}.block>div,footer{display:flex;justify-content:space-between;align-items:center;gap:12px}.block>div{padding:10px 14px;background:#f0f5f7;font-size:14px;font-weight:600;overflow-wrap:anywhere}.block button{flex:none;padding:6px 11px;font-size:13px}
+pre{overflow:auto;background:#122d3d;color:#ecfbff;padding:16px;max-height:200px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{margin-top:28px;padding-top:20px;border-top:1px solid #dbe6e7}button[hidden]{visibility:hidden;display:block}a{font-weight:600;text-underline-offset:3px}
+@media(max-width:790px){main{display:block;padding:0 12px;margin:16px auto}aside{position:static;margin-bottom:14px}aside p,header small{display:none}nav{grid-template-columns:1fr 1fr}nav button{padding:6px;font-size:13px}nav span{flex-shrink:0}article{padding:20px}header div{padding:14px 20px}}
+@media print{header,aside,footer,button{display:none!important}main,section{display:block}section{break-before:page}article{border:0;padding:0}section:first-of-type{break-before:auto}pre{max-height:none;font-size:9pt;overflow:visible;color:black}}
+</style></head>
+<body>
+<header><div><i>+</i><b>ArogyaWatch <span>AI</span></b><small>Supabase setup · Windows and VS Code</small></div></header>
+<main><aside><nav aria-label="Setup steps"></nav><p>This guide works offline. It copies commands and SQL for you to run. It never asks for credentials or connects to your project.</p></aside>
+<article><div class="step" id="progress"></div>
+<section data-name="Get started">
+<h1>Connect the demo to Supabase</h1>
+<p>Keep your laptop demo on port <b>8073</b>. You’ll start a second FastAPI process on <b>8074</b> using the same project files. At the end you’ll match a Guntur report ID in Swagger with a row in Supabase.</p>
+<h2>In VS Code</h2>
+<ol><li>Choose <b>File → Open Folder</b>. Select <code>arogyawatch-weather</code>, the folder containing <code>weather.py</code> and <code>.env.example</code>.</li>
+<li>Open <b>Terminal → New Terminal</b> and select PowerShell. Check the app environment.</li></ol>
+<div class="block"><div><span>PowerShell · Check Python</span><button>Copy</button></div><pre>Test-Path .\.venv\Scripts\python.exe</pre></div>
+<p>If the result is <b>True</b>, you’re ready. If it is <b>False</b> on a fresh copy, use Python 3.13 and uv to install the app.</p>
+<div class="block"><div><span>PowerShell · Fresh copy only</span><button>Copy</button></div><pre>uv venv --python 3.13 .venv
+uv pip install --python .venv/Scripts/python.exe -r requirements.lock</pre></div>
+<h2>In your browser</h2>
+<ol><li>Sign in to the <a href="https://supabase.com/dashboard">Supabase dashboard</a>. Choose <b>New project</b> and select your organization.</li><li>Name it <b>ArogyaWatch-staging</b>, generate a strong database password, store it privately, select a nearby region and create the project. Wait until the database is ready.</li></ol>
+<div class="note">This first password is for the database administrator. You’ll create separate credentials for the app and for the reviewer.</div>
+</section>
+<section data-name="Load the SQL">
+<h1>Paste three files in order</h1>
+<p>Open your project’s <b>SQL Editor</b>. For each block, start a <b>new query</b> with the plus button, click <b>Copy</b> here, paste with <b>Ctrl+V</b> in Supabase and click <b>Run</b>. Check the result before moving on. You can also copy each complete file from VS Code with Ctrl+A and Ctrl+C.</p>
+<h2>1. Create the tables once</h2>
+<div class="block"><div><span>supabase/migrations/001_arogyawatch.sql</span><button>Copy</button></div><pre>-- Run once as the project database administrator, before seed.sql.
+-- This script creates a new role without a password. Set it separately.
+begin;
+create role arogya_app login noinherit;
+create schema arogya;
+revoke all on schema arogya from public;
+grant usage on schema arogya to arogya_app;
+set local search_path = arogya, pg_catalog;
+
+create table districts (
+    district text primary key,
+    latitude double precision not null check (latitude between -90 and 90),
+    longitude double precision not null check (longitude between -180 and 180)
+);
+
+create table weather_daily (
+    row_id integer not null check (row_id &gt; 0),
+    state text not null check (state = 'Andhra Pradesh'),
+    district text references districts not null,
+    source text not null check (source = 'simulated'),
+    date date not null,
+    temperature_c double precision not null check (temperature_c between -50 and 60),
+    humidity_pct integer not null check (humidity_pct between 0 and 100),
+    rain_mm double precision not null check (rain_mm between 0 and 2000),
+    extreme_heat boolean not null,
+    extreme_cold boolean not null,
+    hot_threshold_c integer not null check (hot_threshold_c &lt;= 60),
+    cold_threshold_c integer not null check (cold_threshold_c &gt;= -50),
+    primary key (district, date),
+    unique (district, row_id),
+    check (hot_threshold_c &gt; cold_threshold_c),
+    check (extreme_heat = (temperature_c &gt;= hot_threshold_c)),
+    check (extreme_cold = (temperature_c &lt;= cold_threshold_c))
+);
+
+create table cases_weekly (
+    district text references districts not null,
+    week_end date not null,
+    dengue integer check (dengue between 0 and 1000000),
+    malaria integer check (malaria between 0 and 1000000),
+    chikungunya integer check (chikungunya between 0 and 1000000),
+    waterborne integer check (waterborne between 0 and 1000000),
+    heat_illness integer check (heat_illness between 0 and 1000000),
+    source text not null check (source = 'simulated'),
+    primary key (district, week_end)
+);
+
+create table hospital_snapshots (
+    district text references districts not null,
+    as_of date not null,
+    facility text not null check (length(trim(facility)) &gt; 0),
+    total_beds integer not null check (total_beds between 1 and 1000000),
+    occupied_beds integer not null check (occupied_beds between 0 and total_beds),
+    medicine_units integer not null check (medicine_units between 0 and 1000000),
+    diagnostic_kits integer not null check (diagnostic_kits between 0 and 1000000),
+    staff_available integer not null check (staff_available between 0 and 1000000),
+    source text not null check (source = 'simulated'),
+    primary key (district, as_of, facility)
+);
+
+create table forecast_samples (
+    district text primary key references districts,
+    temperature_c double precision not null check (temperature_c between -50 and 60),
+    humidity_pct integer not null check (humidity_pct between 0 and 100),
+    rain_mm double precision not null check (rain_mm between 0 and 2000),
+    daily_rain_mm double precision[] not null,
+    check (array_ndims(daily_rain_mm) = 1 and cardinality(daily_rain_mm) = 7
+           and array_position(daily_rain_mm, null) is null
+           and 0 &lt;= all(daily_rain_mm) and 2000 &gt;= all(daily_rain_mm))
+);
+
+-- Admin-managed allowlist. UUIDs must correspond to Supabase Auth users.
+create table members (
+    user_id uuid primary key,
+    display_name text not null check (length(trim(display_name)) between 1 and 80),
+    role text not null check (role in ('analyst', 'reviewer')),
+    active boolean not null default true
+);
+
+create table reports (
+    id text primary key check (id ~ '^[a-f0-9]{24}$'),
+    district text not null references districts,
+    mode text not null check (mode in ('dataset','heatwave','heavy_rainfall',
+                                        'disease_surge','hospital_shortage','custom')),
+    saved_at timestamptz not null,
+    last_run timestamptz not null,
+    summary text not null,
+    payload jsonb not null check (jsonb_typeof(payload) = 'object')
+);
+create index reports_by_district on reports (district, mode, last_run desc);
+create index reports_by_time on reports (last_run desc);
+
+create table alerts (
+    report_id text not null references reports,
+    alert_id text not null,
+    payload jsonb not null check (jsonb_typeof(payload) = 'object'),
+    status text not null default 'pending' check (status in ('pending','approved','dismissed')),
+    reviewer text,
+    reviewed_by uuid references members,
+    note text check (length(note) &lt;= 500),
+    reviewed_at timestamptz,
+    primary key (report_id, alert_id),
+    check ((status = 'pending' and reviewer is null and reviewed_by is null and reviewed_at is null and note is null)
+        or (status &lt;&gt; 'pending' and reviewer is not null and reviewed_by is not null and reviewed_at is not null))
+);
+create index alerts_by_status on alerts (status, report_id);
+
+-- Even a direct database client using the app role cannot edit source rows,
+-- manage members, delete reports or reverse a final review.
+revoke all on all tables in schema arogya from public;
+grant select on all tables in schema arogya to arogya_app;
+grant insert, update (last_run) on reports to arogya_app;
+grant insert (report_id, alert_id, payload),
+      update (status, reviewer, reviewed_by, note, reviewed_at) on alerts to arogya_app;
+
+do $$
+declare t text;
+begin
+    foreach t in array array['districts','weather_daily','cases_weekly','hospital_snapshots',
+                             'forecast_samples','members','reports','alerts']
+    loop
+        execute format('alter table arogya.%I enable row level security', t);
+        execute format('create policy app_read on arogya.%I for select to arogya_app using (true)', t);
+    end loop;
+end $$;
+
+create policy save_report on reports for insert to arogya_app with check (true);
+create policy rerun_report on reports for update to arogya_app using (true) with check (true);
+create policy queue_alert on alerts for insert to arogya_app with check (status = 'pending');
+create policy review_pending on alerts for update to arogya_app using (status = 'pending')
+    with check (status in ('approved','dismissed') and exists (
+        select 1 from arogya.members m where m.user_id = reviewed_by and m.active
+            and m.role = 'reviewer' and m.display_name = reviewer
+    ));
+commit;
+</pre></div>
+<p>Success with no rows returned is normal. This creates a schema named <code>arogya</code>, eight tables and the restricted role <code>arogya_app</code>. If the schema or role already exists, check the project and previous migration before continuing. Keep existing data intact.</p>
+<h2>2. Load the simulated inputs</h2>
+<div class="block"><div><span>supabase/seed.sql</span><button>Copy</button></div><pre>-- Generated by build_seed.py. All inputs are simulated.
+
+BEGIN;
+SET LOCAL standard_conforming_strings = on;
+
+INSERT INTO arogya.districts (district, latitude, longitude) VALUES
+    ('Guntur', '16.31', '80.44'),
+    ('Krishna', '16.19', '81.14'),
+    ('Visakhapatnam', '17.69', '83.22'),
+    ('Kurnool', '15.83', '78.04'),
+    ('Nellore', '14.44', '79.99')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO arogya.weather_daily (row_id, state, district, source, date, temperature_c, humidity_pct, rain_mm, extreme_heat, extreme_cold, hot_threshold_c, cold_threshold_c) VALUES
+    ('1', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-01', '27.0', '45', '0.0', 'False', 'False', '40', '10'),
+    ('2', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-02', '28.4', '52', '2.4', 'False', 'False', '40', '10'),
+    ('3', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-03', '29.8', '59', '4.8', 'False', 'False', '40', '10'),
+    ('4', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-04', '31.2', '66', '7.2', 'False', 'False', '40', '10'),
+    ('5', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-05', '32.6', '73', '9.6', 'False', 'False', '40', '10'),
+    ('6', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-06', '34.0', '80', '12.0', 'False', 'False', '40', '10'),
+    ('7', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-07', '35.4', '87', '0.8', 'False', 'False', '40', '10'),
+    ('8', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-08', '36.8', '94', '3.2', 'False', 'False', '40', '10'),
+    ('9', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-09', '38.2', '51', '5.6', 'False', 'False', '40', '10'),
+    ('10', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-10', '39.6', '58', '8.0', 'False', 'False', '40', '10'),
+    ('11', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-11', '41.0', '65', '10.4', 'True', 'False', '40', '10'),
+    ('12', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-12', '42.4', '72', '12.8', 'True', 'False', '40', '10'),
+    ('13', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-13', '27.0', '79', '1.6', 'False', 'False', '40', '10'),
+    ('14', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-14', '28.4', '86', '4.0', 'False', 'False', '40', '10'),
+    ('15', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-15', '29.8', '93', '6.4', 'False', 'False', '40', '10'),
+    ('16', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-16', '31.2', '50', '8.8', 'False', 'False', '40', '10'),
+    ('17', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-17', '32.6', '57', '11.2', 'False', 'False', '40', '10'),
+    ('18', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-18', '34.0', '64', '0.0', 'False', 'False', '40', '10'),
+    ('19', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-19', '35.4', '71', '2.4', 'False', 'False', '40', '10'),
+    ('20', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-20', '36.8', '78', '4.8', 'False', 'False', '40', '10'),
+    ('21', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-21', '38.2', '85', '7.2', 'False', 'False', '40', '10'),
+    ('22', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-22', '39.6', '92', '9.6', 'False', 'False', '40', '10'),
+    ('23', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-23', '41.0', '49', '12.0', 'True', 'False', '40', '10'),
+    ('24', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-24', '42.4', '56', '0.8', 'True', 'False', '40', '10'),
+    ('25', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-25', '27.0', '63', '3.2', 'False', 'False', '40', '10'),
+    ('26', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-26', '28.4', '70', '5.6', 'False', 'False', '40', '10'),
+    ('27', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-27', '29.8', '77', '8.0', 'False', 'False', '40', '10'),
+    ('28', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-28', '31.2', '84', '10.4', 'False', 'False', '40', '10'),
+    ('29', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-29', '32.6', '91', '12.8', 'False', 'False', '40', '10'),
+    ('30', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-06-30', '34.0', '48', '1.6', 'False', 'False', '40', '10'),
+    ('31', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-01', '35.4', '55', '4.0', 'False', 'False', '40', '10'),
+    ('32', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-02', '36.8', '62', '6.4', 'False', 'False', '40', '10'),
+    ('33', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-03', '38.2', '69', '8.8', 'False', 'False', '40', '10'),
+    ('34', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-04', '39.6', '76', '11.2', 'False', 'False', '40', '10'),
+    ('35', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-05', '41.0', '83', '0.0', 'True', 'False', '40', '10'),
+    ('36', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-06', '42.4', '90', '2.4', 'True', 'False', '40', '10'),
+    ('37', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-07', '27.0', '47', '4.8', 'False', 'False', '40', '10'),
+    ('38', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-08', '28.4', '54', '7.2', 'False', 'False', '40', '10'),
+    ('39', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-09', '29.8', '61', '9.6', 'False', 'False', '40', '10'),
+    ('40', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-10', '31.2', '68', '12.0', 'False', 'False', '40', '10'),
+    ('41', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-11', '32.6', '75', '0.8', 'False', 'False', '40', '10'),
+    ('42', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-12', '34.0', '82', '3.2', 'False', 'False', '40', '10'),
+    ('43', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-13', '35.4', '89', '5.6', 'False', 'False', '40', '10'),
+    ('44', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-14', '36.8', '46', '8.0', 'False', 'False', '40', '10'),
+    ('45', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-15', '38.2', '53', '10.4', 'False', 'False', '40', '10'),
+    ('46', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-16', '39.6', '60', '12.8', 'False', 'False', '40', '10'),
+    ('47', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-17', '41.0', '67', '1.6', 'True', 'False', '40', '10'),
+    ('48', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-18', '42.4', '74', '4.0', 'True', 'False', '40', '10'),
+    ('49', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-19', '27.0', '81', '6.4', 'False', 'False', '40', '10'),
+    ('50', 'Andhra Pradesh', 'Guntur', 'simulated', '2026-07-20', '28.4', '88', '8.8', 'False', 'False', '40', '10'),
+    ('1', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-01', '28.0', '48', '0.8', 'False', 'False', '40', '10'),
+    ('2', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-02', '29.4', '55', '3.2', 'False', 'False', '40', '10'),
+    ('3', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-03', '30.8', '62', '5.6', 'False', 'False', '40', '10'),
+    ('4', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-04', '32.2', '69', '8.0', 'False', 'False', '40', '10'),
+    ('5', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-05', '33.6', '76', '10.4', 'False', 'False', '40', '10'),
+    ('6', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-06', '35.0', '83', '12.8', 'False', 'False', '40', '10'),
+    ('7', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-07', '36.4', '90', '1.6', 'False', 'False', '40', '10'),
+    ('8', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-08', '37.8', '47', '4.0', 'False', 'False', '40', '10'),
+    ('9', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-09', '39.2', '54', '6.4', 'False', 'False', '40', '10'),
+    ('10', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-10', '40.6', '61', '8.8', 'True', 'False', '40', '10'),
+    ('11', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-11', '42.0', '68', '11.2', 'True', 'False', '40', '10'),
+    ('12', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-12', '43.4', '75', '0.0', 'True', 'False', '40', '10'),
+    ('13', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-13', '28.0', '82', '2.4', 'False', 'False', '40', '10'),
+    ('14', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-14', '29.4', '89', '4.8', 'False', 'False', '40', '10'),
+    ('15', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-15', '30.8', '46', '7.2', 'False', 'False', '40', '10'),
+    ('16', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-16', '32.2', '53', '9.6', 'False', 'False', '40', '10'),
+    ('17', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-17', '33.6', '60', '12.0', 'False', 'False', '40', '10'),
+    ('18', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-18', '35.0', '67', '0.8', 'False', 'False', '40', '10'),
+    ('19', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-19', '36.4', '74', '3.2', 'False', 'False', '40', '10'),
+    ('20', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-20', '37.8', '81', '5.6', 'False', 'False', '40', '10'),
+    ('21', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-21', '39.2', '88', '8.0', 'False', 'False', '40', '10'),
+    ('22', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-22', '40.6', '45', '10.4', 'True', 'False', '40', '10'),
+    ('23', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-23', '42.0', '52', '12.8', 'True', 'False', '40', '10'),
+    ('24', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-24', '43.4', '59', '1.6', 'True', 'False', '40', '10'),
+    ('25', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-25', '28.0', '66', '4.0', 'False', 'False', '40', '10'),
+    ('26', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-26', '29.4', '73', '6.4', 'False', 'False', '40', '10'),
+    ('27', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-27', '30.8', '80', '8.8', 'False', 'False', '40', '10'),
+    ('28', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-28', '32.2', '87', '11.2', 'False', 'False', '40', '10'),
+    ('29', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-29', '33.6', '94', '0.0', 'False', 'False', '40', '10'),
+    ('30', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-06-30', '35.0', '51', '2.4', 'False', 'False', '40', '10'),
+    ('31', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-01', '36.4', '58', '4.8', 'False', 'False', '40', '10'),
+    ('32', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-02', '37.8', '65', '7.2', 'False', 'False', '40', '10'),
+    ('33', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-03', '39.2', '72', '9.6', 'False', 'False', '40', '10'),
+    ('34', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-04', '40.6', '79', '12.0', 'True', 'False', '40', '10'),
+    ('35', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-05', '42.0', '86', '0.8', 'True', 'False', '40', '10'),
+    ('36', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-06', '43.4', '93', '3.2', 'True', 'False', '40', '10'),
+    ('37', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-07', '28.0', '50', '5.6', 'False', 'False', '40', '10'),
+    ('38', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-08', '29.4', '57', '8.0', 'False', 'False', '40', '10'),
+    ('39', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-09', '30.8', '64', '10.4', 'False', 'False', '40', '10'),
+    ('40', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-10', '32.2', '71', '12.8', 'False', 'False', '40', '10'),
+    ('41', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-11', '33.6', '78', '1.6', 'False', 'False', '40', '10'),
+    ('42', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-12', '35.0', '85', '4.0', 'False', 'False', '40', '10'),
+    ('43', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-13', '36.4', '92', '6.4', 'False', 'False', '40', '10'),
+    ('44', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-14', '37.8', '49', '8.8', 'False', 'False', '40', '10'),
+    ('45', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-15', '39.2', '56', '11.2', 'False', 'False', '40', '10'),
+    ('46', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-16', '40.6', '63', '0.0', 'True', 'False', '40', '10'),
+    ('47', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-17', '42.0', '70', '2.4', 'True', 'False', '40', '10'),
+    ('48', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-18', '43.4', '77', '4.8', 'True', 'False', '40', '10'),
+    ('49', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-19', '28.0', '84', '7.2', 'False', 'False', '40', '10'),
+    ('50', 'Andhra Pradesh', 'Krishna', 'simulated', '2026-07-20', '29.4', '91', '9.6', 'False', 'False', '40', '10'),
+    ('1', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-01', '29.0', '51', '1.6', 'False', 'False', '40', '10'),
+    ('2', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-02', '30.4', '58', '4.0', 'False', 'False', '40', '10'),
+    ('3', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-03', '31.8', '65', '6.4', 'False', 'False', '40', '10'),
+    ('4', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-04', '33.2', '72', '8.8', 'False', 'False', '40', '10'),
+    ('5', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-05', '34.6', '79', '11.2', 'False', 'False', '40', '10'),
+    ('6', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-06', '36.0', '86', '0.0', 'False', 'False', '40', '10'),
+    ('7', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-07', '37.4', '93', '2.4', 'False', 'False', '40', '10'),
+    ('8', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-08', '38.8', '50', '4.8', 'False', 'False', '40', '10'),
+    ('9', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-09', '40.2', '57', '7.2', 'True', 'False', '40', '10'),
+    ('10', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-10', '41.6', '64', '9.6', 'True', 'False', '40', '10'),
+    ('11', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-11', '43.0', '71', '12.0', 'True', 'False', '40', '10'),
+    ('12', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-12', '44.4', '78', '0.8', 'True', 'False', '40', '10'),
+    ('13', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-13', '29.0', '85', '3.2', 'False', 'False', '40', '10'),
+    ('14', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-14', '30.4', '92', '5.6', 'False', 'False', '40', '10'),
+    ('15', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-15', '31.8', '49', '8.0', 'False', 'False', '40', '10'),
+    ('16', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-16', '33.2', '56', '10.4', 'False', 'False', '40', '10'),
+    ('17', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-17', '34.6', '63', '12.8', 'False', 'False', '40', '10'),
+    ('18', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-18', '36.0', '70', '1.6', 'False', 'False', '40', '10'),
+    ('19', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-19', '37.4', '77', '4.0', 'False', 'False', '40', '10'),
+    ('20', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-20', '38.8', '84', '6.4', 'False', 'False', '40', '10'),
+    ('21', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-21', '40.2', '91', '8.8', 'True', 'False', '40', '10'),
+    ('22', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-22', '41.6', '48', '11.2', 'True', 'False', '40', '10'),
+    ('23', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-23', '43.0', '55', '0.0', 'True', 'False', '40', '10'),
+    ('24', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-24', '44.4', '62', '2.4', 'True', 'False', '40', '10'),
+    ('25', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-25', '29.0', '69', '4.8', 'False', 'False', '40', '10'),
+    ('26', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-26', '30.4', '76', '7.2', 'False', 'False', '40', '10'),
+    ('27', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-27', '31.8', '83', '9.6', 'False', 'False', '40', '10'),
+    ('28', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-28', '33.2', '90', '12.0', 'False', 'False', '40', '10'),
+    ('29', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-29', '34.6', '47', '0.8', 'False', 'False', '40', '10'),
+    ('30', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-06-30', '36.0', '54', '3.2', 'False', 'False', '40', '10'),
+    ('31', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-01', '37.4', '61', '5.6', 'False', 'False', '40', '10'),
+    ('32', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-02', '38.8', '68', '8.0', 'False', 'False', '40', '10'),
+    ('33', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-03', '40.2', '75', '10.4', 'True', 'False', '40', '10'),
+    ('34', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-04', '41.6', '82', '12.8', 'True', 'False', '40', '10'),
+    ('35', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-05', '43.0', '89', '1.6', 'True', 'False', '40', '10'),
+    ('36', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-06', '44.4', '46', '4.0', 'True', 'False', '40', '10'),
+    ('37', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-07', '29.0', '53', '6.4', 'False', 'False', '40', '10'),
+    ('38', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-08', '30.4', '60', '8.8', 'False', 'False', '40', '10'),
+    ('39', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-09', '31.8', '67', '11.2', 'False', 'False', '40', '10'),
+    ('40', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-10', '33.2', '74', '0.0', 'False', 'False', '40', '10'),
+    ('41', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-11', '34.6', '81', '2.4', 'False', 'False', '40', '10'),
+    ('42', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-12', '36.0', '88', '4.8', 'False', 'False', '40', '10'),
+    ('43', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-13', '37.4', '45', '7.2', 'False', 'False', '40', '10'),
+    ('44', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-14', '38.8', '52', '9.6', 'False', 'False', '40', '10'),
+    ('45', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-15', '40.2', '59', '12.0', 'True', 'False', '40', '10'),
+    ('46', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-16', '41.6', '66', '0.8', 'True', 'False', '40', '10'),
+    ('47', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-17', '43.0', '73', '3.2', 'True', 'False', '40', '10'),
+    ('48', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-18', '44.4', '80', '5.6', 'True', 'False', '40', '10'),
+    ('49', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-19', '29.0', '87', '8.0', 'False', 'False', '40', '10'),
+    ('50', 'Andhra Pradesh', 'Visakhapatnam', 'simulated', '2026-07-20', '30.4', '94', '10.4', 'False', 'False', '40', '10'),
+    ('1', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-01', '30.0', '54', '2.4', 'False', 'False', '40', '10'),
+    ('2', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-02', '31.4', '61', '4.8', 'False', 'False', '40', '10'),
+    ('3', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-03', '32.8', '68', '7.2', 'False', 'False', '40', '10'),
+    ('4', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-04', '34.2', '75', '9.6', 'False', 'False', '40', '10'),
+    ('5', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-05', '35.6', '82', '12.0', 'False', 'False', '40', '10'),
+    ('6', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-06', '37.0', '89', '0.8', 'False', 'False', '40', '10'),
+    ('7', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-07', '38.4', '46', '3.2', 'False', 'False', '40', '10'),
+    ('8', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-08', '39.8', '53', '5.6', 'False', 'False', '40', '10'),
+    ('9', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-09', '41.2', '60', '8.0', 'True', 'False', '40', '10'),
+    ('10', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-10', '42.6', '67', '10.4', 'True', 'False', '40', '10'),
+    ('11', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-11', '44.0', '74', '12.8', 'True', 'False', '40', '10'),
+    ('12', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-12', '45.4', '81', '1.6', 'True', 'False', '40', '10'),
+    ('13', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-13', '30.0', '88', '4.0', 'False', 'False', '40', '10'),
+    ('14', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-14', '31.4', '45', '6.4', 'False', 'False', '40', '10'),
+    ('15', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-15', '32.8', '52', '8.8', 'False', 'False', '40', '10'),
+    ('16', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-16', '34.2', '59', '11.2', 'False', 'False', '40', '10'),
+    ('17', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-17', '35.6', '66', '0.0', 'False', 'False', '40', '10'),
+    ('18', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-18', '37.0', '73', '2.4', 'False', 'False', '40', '10'),
+    ('19', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-19', '38.4', '80', '4.8', 'False', 'False', '40', '10'),
+    ('20', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-20', '39.8', '87', '7.2', 'False', 'False', '40', '10'),
+    ('21', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-21', '41.2', '94', '9.6', 'True', 'False', '40', '10'),
+    ('22', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-22', '42.6', '51', '12.0', 'True', 'False', '40', '10'),
+    ('23', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-23', '44.0', '58', '0.8', 'True', 'False', '40', '10'),
+    ('24', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-24', '45.4', '65', '3.2', 'True', 'False', '40', '10'),
+    ('25', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-25', '30.0', '72', '5.6', 'False', 'False', '40', '10'),
+    ('26', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-26', '31.4', '79', '8.0', 'False', 'False', '40', '10'),
+    ('27', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-27', '32.8', '86', '10.4', 'False', 'False', '40', '10'),
+    ('28', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-28', '34.2', '93', '12.8', 'False', 'False', '40', '10'),
+    ('29', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-29', '35.6', '50', '1.6', 'False', 'False', '40', '10'),
+    ('30', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-06-30', '37.0', '57', '4.0', 'False', 'False', '40', '10'),
+    ('31', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-01', '38.4', '64', '6.4', 'False', 'False', '40', '10'),
+    ('32', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-02', '39.8', '71', '8.8', 'False', 'False', '40', '10'),
+    ('33', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-03', '41.2', '78', '11.2', 'True', 'False', '40', '10'),
+    ('34', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-04', '42.6', '85', '0.0', 'True', 'False', '40', '10'),
+    ('35', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-05', '44.0', '92', '2.4', 'True', 'False', '40', '10'),
+    ('36', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-06', '45.4', '49', '4.8', 'True', 'False', '40', '10'),
+    ('37', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-07', '30.0', '56', '7.2', 'False', 'False', '40', '10'),
+    ('38', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-08', '31.4', '63', '9.6', 'False', 'False', '40', '10'),
+    ('39', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-09', '32.8', '70', '12.0', 'False', 'False', '40', '10'),
+    ('40', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-10', '34.2', '77', '0.8', 'False', 'False', '40', '10'),
+    ('41', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-11', '35.6', '84', '3.2', 'False', 'False', '40', '10'),
+    ('42', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-12', '37.0', '91', '5.6', 'False', 'False', '40', '10'),
+    ('43', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-13', '38.4', '48', '8.0', 'False', 'False', '40', '10'),
+    ('44', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-14', '39.8', '55', '10.4', 'False', 'False', '40', '10'),
+    ('45', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-15', '41.2', '62', '12.8', 'True', 'False', '40', '10'),
+    ('46', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-16', '42.6', '69', '1.6', 'True', 'False', '40', '10'),
+    ('47', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-17', '44.0', '76', '4.0', 'True', 'False', '40', '10'),
+    ('48', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-18', '45.4', '83', '6.4', 'True', 'False', '40', '10'),
+    ('49', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-19', '30.0', '90', '8.8', 'False', 'False', '40', '10'),
+    ('50', 'Andhra Pradesh', 'Kurnool', 'simulated', '2026-07-20', '31.4', '47', '11.2', 'False', 'False', '40', '10'),
+    ('1', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-01', '31.0', '57', '3.2', 'False', 'False', '40', '10'),
+    ('2', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-02', '32.4', '64', '5.6', 'False', 'False', '40', '10'),
+    ('3', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-03', '33.8', '71', '8.0', 'False', 'False', '40', '10'),
+    ('4', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-04', '35.2', '78', '10.4', 'False', 'False', '40', '10'),
+    ('5', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-05', '36.6', '85', '12.8', 'False', 'False', '40', '10'),
+    ('6', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-06', '38.0', '92', '1.6', 'False', 'False', '40', '10'),
+    ('7', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-07', '39.4', '49', '4.0', 'False', 'False', '40', '10'),
+    ('8', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-08', '40.8', '56', '6.4', 'True', 'False', '40', '10'),
+    ('9', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-09', '42.2', '63', '8.8', 'True', 'False', '40', '10'),
+    ('10', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-10', '43.6', '70', '11.2', 'True', 'False', '40', '10'),
+    ('11', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-11', '45.0', '77', '0.0', 'True', 'False', '40', '10'),
+    ('12', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-12', '46.4', '84', '2.4', 'True', 'False', '40', '10'),
+    ('13', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-13', '31.0', '91', '4.8', 'False', 'False', '40', '10'),
+    ('14', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-14', '32.4', '48', '7.2', 'False', 'False', '40', '10'),
+    ('15', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-15', '33.8', '55', '9.6', 'False', 'False', '40', '10'),
+    ('16', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-16', '35.2', '62', '12.0', 'False', 'False', '40', '10'),
+    ('17', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-17', '36.6', '69', '0.8', 'False', 'False', '40', '10'),
+    ('18', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-18', '38.0', '76', '3.2', 'False', 'False', '40', '10'),
+    ('19', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-19', '39.4', '83', '5.6', 'False', 'False', '40', '10'),
+    ('20', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-20', '40.8', '90', '8.0', 'True', 'False', '40', '10'),
+    ('21', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-21', '42.2', '47', '10.4', 'True', 'False', '40', '10'),
+    ('22', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-22', '43.6', '54', '12.8', 'True', 'False', '40', '10'),
+    ('23', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-23', '45.0', '61', '1.6', 'True', 'False', '40', '10'),
+    ('24', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-24', '46.4', '68', '4.0', 'True', 'False', '40', '10'),
+    ('25', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-25', '31.0', '75', '6.4', 'False', 'False', '40', '10'),
+    ('26', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-26', '32.4', '82', '8.8', 'False', 'False', '40', '10'),
+    ('27', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-27', '33.8', '89', '11.2', 'False', 'False', '40', '10'),
+    ('28', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-28', '35.2', '46', '0.0', 'False', 'False', '40', '10'),
+    ('29', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-29', '36.6', '53', '2.4', 'False', 'False', '40', '10'),
+    ('30', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-06-30', '38.0', '60', '4.8', 'False', 'False', '40', '10'),
+    ('31', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-01', '39.4', '67', '7.2', 'False', 'False', '40', '10'),
+    ('32', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-02', '40.8', '74', '9.6', 'True', 'False', '40', '10'),
+    ('33', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-03', '42.2', '81', '12.0', 'True', 'False', '40', '10'),
+    ('34', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-04', '43.6', '88', '0.8', 'True', 'False', '40', '10'),
+    ('35', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-05', '45.0', '45', '3.2', 'True', 'False', '40', '10'),
+    ('36', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-06', '46.4', '52', '5.6', 'True', 'False', '40', '10'),
+    ('37', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-07', '31.0', '59', '8.0', 'False', 'False', '40', '10'),
+    ('38', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-08', '32.4', '66', '10.4', 'False', 'False', '40', '10'),
+    ('39', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-09', '33.8', '73', '12.8', 'False', 'False', '40', '10'),
+    ('40', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-10', '35.2', '80', '1.6', 'False', 'False', '40', '10'),
+    ('41', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-11', '36.6', '87', '4.0', 'False', 'False', '40', '10'),
+    ('42', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-12', '38.0', '94', '6.4', 'False', 'False', '40', '10'),
+    ('43', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-13', '39.4', '51', '8.8', 'False', 'False', '40', '10'),
+    ('44', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-14', '40.8', '58', '11.2', 'True', 'False', '40', '10'),
+    ('45', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-15', '42.2', '65', '0.0', 'True', 'False', '40', '10'),
+    ('46', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-16', '43.6', '72', '2.4', 'True', 'False', '40', '10'),
+    ('47', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-17', '45.0', '79', '4.8', 'True', 'False', '40', '10'),
+    ('48', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-18', '46.4', '86', '7.2', 'True', 'False', '40', '10'),
+    ('49', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-19', '31.0', '93', '9.6', 'False', 'False', '40', '10'),
+    ('50', 'Andhra Pradesh', 'Nellore', 'simulated', '2026-07-20', '32.4', '50', '12.0', 'False', 'False', '40', '10')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO arogya.cases_weekly (week_end, dengue, malaria, chikungunya, waterborne, heat_illness, source, district) VALUES
+    ('2026-06-08', '12', '9', '6', '20', '10', 'simulated', 'Guntur'),
+    ('2026-06-15', '14', '8', '7', '24', '9', 'simulated', 'Guntur'),
+    ('2026-06-22', '13', '10', '7', '22', '12', 'simulated', 'Guntur'),
+    ('2026-06-29', '16', '9', '8', '26', '11', 'simulated', 'Guntur'),
+    ('2026-07-06', '18', '11', '8', '25', '14', 'simulated', 'Guntur'),
+    ('2026-07-13', '20', '12', '10', '28', '15', 'simulated', 'Guntur'),
+    ('2026-07-20', '27', '13', '12', '34', '18', 'simulated', 'Guntur'),
+    ('2026-06-08', '14', '8', '6', '20', '8', 'simulated', 'Krishna'),
+    ('2026-06-15', '13', '10', '7', '22', '10', 'simulated', 'Krishna'),
+    ('2026-06-22', '12', '7', '8', '23', '7', 'simulated', 'Krishna'),
+    ('2026-06-29', '15', '9', '6', '24', '9', 'simulated', 'Krishna'),
+    ('2026-07-06', '16', '9', '6', '27', '11', 'simulated', 'Krishna'),
+    ('2026-07-13', '17', '10', '10', '29', '10', 'simulated', 'Krishna'),
+    ('2026-07-20', '35', '17', '13', '48', '12', 'simulated', 'Krishna'),
+    ('2026-06-08', '11', '6', '4', '23', '9', 'simulated', 'Visakhapatnam'),
+    ('2026-06-15', '14', '8', '7', '21', '11', 'simulated', 'Visakhapatnam'),
+    ('2026-06-22', '17', '7', '4', '23', '7', 'simulated', 'Visakhapatnam'),
+    ('2026-06-29', '17', '9', '7', '24', '8', 'simulated', 'Visakhapatnam'),
+    ('2026-07-06', '18', '8', '6', '22', '11', 'simulated', 'Visakhapatnam'),
+    ('2026-07-13', '21', '8', '6', '23', '8', 'simulated', 'Visakhapatnam'),
+    ('2026-07-20', '25', '10', '14', '21', '8', 'simulated', 'Visakhapatnam'),
+    ('2026-06-08', '11', '6', '4', '18', '10', 'simulated', 'Kurnool'),
+    ('2026-06-15', '14', '8', '6', '17', '12', 'simulated', 'Kurnool'),
+    ('2026-06-22', '11', '7', '5', '14', '10', 'simulated', 'Kurnool'),
+    ('2026-06-29', '10', '9', '6', '20', '14', 'simulated', 'Kurnool'),
+    ('2026-07-06', '12', '7', '6', '21', '13', 'simulated', 'Kurnool'),
+    ('2026-07-13', '12', '6', '5', '19', '17', 'simulated', 'Kurnool'),
+    ('2026-07-20', '10', '5', '6', '15', '42', 'simulated', 'Kurnool'),
+    ('2026-06-08', '21', '12', '7', '28', '12', 'simulated', 'Nellore'),
+    ('2026-06-15', '19', '10', '7', '30', '12', 'simulated', 'Nellore'),
+    ('2026-06-22', '22', '11', '9', '26', '14', 'simulated', 'Nellore'),
+    ('2026-06-29', '18', '12', '8', '22', '15', 'simulated', 'Nellore'),
+    ('2026-07-06', '18', '12', '8', '27', '11', 'simulated', 'Nellore'),
+    ('2026-07-13', '16', '10', '7', '21', '10', 'simulated', 'Nellore'),
+    ('2026-07-20', '14', '8', '6', '20', '9', 'simulated', 'Nellore')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO arogya.hospital_snapshots (as_of, facility, total_beds, occupied_beds, medicine_units, diagnostic_kits, staff_available, source, district) VALUES
+    ('2026-07-20', 'Demo A', '100', '79', '90', '45', '30', 'simulated', 'Guntur'),
+    ('2026-07-20', 'Demo B', '60', '50', '62', '32', '21', 'simulated', 'Guntur'),
+    ('2026-07-20', 'Krishna Demo 1', '110', '102', '80', '43', '24', 'simulated', 'Krishna'),
+    ('2026-07-20', 'Krishna Demo 2', '65', '57', '42', '30', '16', 'simulated', 'Krishna'),
+    ('2026-07-20', 'Visakhapatnam Demo 1', '150', '109', '134', '96', '40', 'simulated', 'Visakhapatnam'),
+    ('2026-07-20', 'Visakhapatnam Demo 2', '85', '65', '71', '62', '29', 'simulated', 'Visakhapatnam'),
+    ('2026-07-20', 'Kurnool Demo 1', '86', '78', '84', '33', '26', 'simulated', 'Kurnool'),
+    ('2026-07-20', 'Kurnool Demo 2', '76', '70', '65', '27', '19', 'simulated', 'Kurnool'),
+    ('2026-07-20', 'Nellore Demo 1', '110', '62', '148', '87', '37', 'simulated', 'Nellore'),
+    ('2026-07-20', 'Nellore Demo 2', '76', '43', '80', '50', '24', 'simulated', 'Nellore')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO arogya.forecast_samples (district, temperature_c, humidity_pct, rain_mm, daily_rain_mm) VALUES
+    ('Guntur', '36', '62', '0', ARRAY['0', '2', '4', '0', '1', '0', '3']::double precision[]),
+    ('Krishna', '32', '75', '1', ARRAY['1', '3', '7', '2', '0', '1', '0']::double precision[]),
+    ('Visakhapatnam', '30', '84', '2', ARRAY['2', '5', '12', '4', '2', '0', '1']::double precision[]),
+    ('Kurnool', '41', '43', '0', ARRAY['0', '0', '1', '0', '0', '0', '0']::double precision[]),
+    ('Nellore', '34', '72', '1', ARRAY['1', '3', '0', '2', '4', '1', '0']::double precision[])
+ON CONFLICT DO NOTHING;
+
+COMMIT;
+</pre></div>
+<p>This adds 305 rows across five districts. Repeating it skips existing rows.</p>
+<h2>3. Check the counts</h2>
+<div class="block"><div><span>supabase/verify.sql</span><button>Copy</button></div><pre>-- Read-only. Run in the SQL editor as an administrator after loading seed.sql.
+select d.district,
+    (select count(*) from arogya.weather_daily w where w.district = d.district) as weather_days,
+    (select count(*) from arogya.cases_weekly c where c.district = d.district) as case_weeks,
+    (select count(*) from arogya.hospital_snapshots h where h.district = d.district) as facilities,
+    cardinality(f.daily_rain_mm) as forecast_days,
+    (select count(*) from arogya.reports r where r.district = d.district) as saved_reports,
+    (select count(*) from arogya.alerts a join arogya.reports r on a.report_id = r.id
+        where r.district = d.district and a.status = 'pending') as pending_alerts
+from arogya.districts d left join arogya.forecast_samples f using (district)
+order by d.district;
+</pre></div>
+<div class="note"><b>Expected result</b> &nbsp; Five district rows. Each has 50 weather days, 7 case weeks, 2 facilities and 7 forecast days. Reports and alerts may both be zero at this stage.</div>
+<p>In <b>Table Editor</b>, use the schema dropdown to change <b>public</b> to <b>arogya</b>. Inspect <code>weather_daily</code> for 250 rows. Keep the schema private. FastAPI uses a direct database connection.</p>
+</section>
+<section data-name="Add a reviewer">
+<h1>Create a dashboard login</h1>
+<ol><li>In Supabase open <b>Authentication → Users → Add user → Create new user</b>. Enter an email you control and a unique login password. Confirm the test account using the confirmation option or the confirmation email.</li>
+<li>Copy that user’s <b>UID</b>. This long ID identifies the person who reviews an alert.</li>
+<li>Open <b>SQL Editor → New query</b>. Paste this block. Replace <code>YOUR_USER_UID</code> inside the quotes with the copied ID. Click <b>Run</b> once.</li></ol>
+<div class="block"><div><span>SQL Editor · Set the reviewer role</span><button>Copy</button></div><pre>insert into arogya.members (user_id, display_name, role)
+values ('YOUR_USER_UID', 'Demo Reviewer', 'reviewer')
+returning display_name, role, active;</pre></div>
+<p>You should see <b>Demo Reviewer</b>, <b>reviewer</b> and an active flag of <b>true</b>. One reviewer can run the whole demo. For a second, read-only review experience, create another user with a different UID and change the role to <code>analyst</code>. Analysts can run reports and simulations but cannot finalize reviews.</p>
+<div class="note">Supabase Auth checks who signed in. The <code>arogya.members</code> table tells FastAPI what that person may do.</div>
+</section>
+<section data-name="Database login">
+<h1>Give FastAPI its own password</h1>
+<p>In Supabase open <b>Connect</b>. Choose <b>Session pooler</b> on port <b>5432</b>. This works with IPv4 networks. Keep this dialog handy.</p>
+<ul><li><b>POOLER_HOST</b> is only the host ending in <code>.pooler.supabase.com</code>. Leave out the port and slashes.</li><li><b>PROJECT_REF</b> is the part after <code>postgres.</code> in the pooler username. It is also the part before <code>.supabase.co</code> in the project URL.</li></ul>
+<h2>Install the Windows command-line client</h2>
+<p>If needed, use the <a href="https://www.postgresql.org/download/windows/">PostgreSQL Windows installer</a> and include <b>Command Line Tools</b>. Use a recent version such as PostgreSQL 17 or 18. You only need the client. Open a new PowerShell terminal in VS Code.</p>
+<div class="block"><div><span>PowerShell · Find psql</span><button>Copy</button></div><pre>$psql = (Get-Command psql.exe -ErrorAction SilentlyContinue).Source
+if (-not $psql) {
+    $psql = Get-ChildItem 'C:/Program Files/PostgreSQL/*/bin/psql.exe' |
+        Sort-Object FullName -Descending |
+        Select-Object -First 1 -ExpandProperty FullName
+}
+if ($psql) { &amp; $psql --version } else { Write-Host 'Install PostgreSQL Command Line Tools first.' }</pre></div>
+<p>If the last line shows a psql version, keep using this terminal. Replace the two placeholders in the next command. The <code>system</code> setting requires a certificate chain trusted by your system.</p>
+<div class="block"><div><span>PowerShell · Replace both placeholders</span><button>Copy</button></div><pre>&amp; $psql "host=POOLER_HOST port=5432 dbname=postgres user=postgres.PROJECT_REF sslmode=verify-full sslrootcert=system" -W</pre></div>
+<p>Enter the <b>project administrator password</b> from step 1 when prompted. PowerShell hides your input. After you see the PostgreSQL prompt, run this command there.</p>
+<div class="block"><div><span>Inside psql only</span><button>Copy</button></div><pre>\password arogya_app</pre></div>
+<p>Use a password manager to generate a new random password of at least 32 characters using letters, digits, hyphens and underscores. Save it as the <b>app database password</b>. Type it twice at the prompts, then enter <code>\q</code> to exit.</p>
+<div class="note tip">Never paste a plaintext password in SQL Editor. The psql command prompts privately. If certificate verification fails, follow the certificate instructions under Help. Keep TLS verification enabled.</div>
+</section>
+<section data-name="Edit .env">
+<h1>Change one file in VS Code</h1>
+<p>In the project PowerShell terminal, create your private configuration once. Keep the original <code>.env.example</code> as a template.</p>
+<div class="block"><div><span>PowerShell · Make a local .env</span><button>Copy</button></div><pre>if (-not (Test-Path .env)) { Copy-Item .env.example .env }</pre></div>
+<p>Open <b>.env</b> beside <code>weather.py</code>. Paste this template and replace all uppercase placeholders locally. Save with <b>Ctrl+S</b>.</p>
+<div class="block"><div><span>VS Code · .env</span><button>Copy</button></div><pre>AROGYA_ENV=staging
+AROGYA_ORIGIN=http://127.0.0.1:8074
+SUPABASE_URL=https://PROJECT_REF.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_REPLACE_ME
+SUPABASE_DB_URL=postgresql://arogya_app.PROJECT_REF:APP_PASSWORD@POOLER_HOST:5432/postgres
+SUPABASE_DB_CA=system</pre></div>
+<ul><li><b>SUPABASE_URL</b> comes from the project’s Connect dialog.</li><li><b>SUPABASE_PUBLISHABLE_KEY</b> is the full key beginning with <code>sb_publishable_</code> from Settings → API Keys.</li><li><b>SUPABASE_DB_URL</b> uses the same host as step 4. Change the username to <code>arogya_app.PROJECT_REF</code>. Use the new app database password. If it has reserved URL characters, percent-encode them locally.</li><li><b>SUPABASE_DB_CA</b> uses the same trust setting as the successful psql connection. If you used a certificate file, enter its absolute path with forward slashes.</li></ul>
+<div class="note tip">Keep .env on your own machine. The supplied .gitignore excludes it. Never share your database passwords, service role key, private .env file or access tokens.</div>
+</section>
+<section data-name="Start FastAPI">
+<h1>Start your Supabase-backed app</h1>
+<p>Run this command in VS Code from the folder containing <code>weather.py</code>. Leave the terminal running.</p>
+<div class="block"><div><span>PowerShell · Start staging</span><button>Copy</button></div><pre>.\.venv\Scripts\python.exe -m uvicorn weather:app --host 127.0.0.1 --port 8074</pre></div>
+<ol><li>Open <a href="http://127.0.0.1:8074/health">/health</a>. Check for <b>database = Supabase PostgreSQL</b> and <b>status = ready</b>. A ready response alone also occurs in the local demo.</li>
+<li>Open the <a href="http://127.0.0.1:8074/demo">dashboard</a>. Sign in with the email and login password from step 3. The account bar should show <b>Demo Reviewer</b> and <b>Supabase PostgreSQL</b>.</li>
+<li>In the same browser open <a href="http://127.0.0.1:8074/api/v1/session">the session check</a>. Verify the role and storage.</li></ol>
+<div class="block"><div><span>Expected session details</span><button>Copy</button></div><pre>{
+  "role": "reviewer",
+  "display_name": "Demo Reviewer",
+  "storage": "Supabase PostgreSQL",
+  "swagger": true
+}</pre></div>
+<div class="note">Open <a href="http://127.0.0.1:8074/docs">Swagger UI</a> using the same browser profile and address. Sign-in works through a cookie. You do not have to paste a key into Swagger.</div>
+<p>After an .env change, press <b>Ctrl+C</b> in this terminal and start the command again. Once .env exists, new launches from this folder use its settings. An already-running 8073 process keeps its previous settings until restarted.</p>
+</section>
+<section data-name="Prove a write">
+<h1>Match the same report in two places</h1>
+<ol><li>In <a href="http://127.0.0.1:8074/docs">Swagger</a> expand <b>POST /api/v1/simulate/{district}</b>. Click <b>Try it out</b>, select <b>Guntur</b> and replace the request body with this JSON.</li></ol>
+<div class="block"><div><span>Swagger · Request body</span><button>Copy</button></div><pre>{"mode": "heavy_rainfall"}</pre></div>
+<p>Click <b>Execute</b>. A <b>200</b> response contains a <code>report_id</code>. Copy its 24 characters. The simulated week has 297 mm of rain, calculated as 52 + 7 × 35.</p>
+<h2>In Supabase SQL Editor</h2>
+<p>Start a new query. Paste the next block and replace <code>PASTE_REPORT_ID</code> inside the quotes with that exact ID. Run it.</p>
+<div class="block"><div><span>SQL Editor · Match your report</span><button>Copy</button></div><pre>select r.id, r.district, r.mode, r.saved_at, r.last_run,
+       r.payload #&gt;&gt; '{latest_week,rain_mm}' as weekly_rain_mm,
+       (select count(*) from arogya.alerts a
+        where a.report_id = r.id) as alerts
+from arogya.reports r
+where r.id = 'PASTE_REPORT_ID';</pre></div>
+<div class="note"><b>Proof of storage</b> &nbsp; The matching row should show Guntur, heavy_rainfall, 297 mm, a timestamp and an alert count. This connects your specific Swagger request to a row in the hosted database.</div>
+<p>Repeat the same simulation. The report ID stays the same and <code>last_run</code> updates. A new row is created for a distinct result. The baseline stays at 52 mm.</p>
+<h2>Optional proof of a human decision</h2>
+<p>In the dashboard open <b>Alert review</b>, choose a pending Guntur simulation alert and approve or dismiss it. That decision is final for the sample alert. In Supabase run the following read-only query.</p>
+<div class="block"><div><span>SQL Editor · Check saved decisions</span><button>Copy</button></div><pre>select a.report_id, a.alert_id, a.status,
+       a.reviewer, a.reviewed_at
+from arogya.alerts a
+join arogya.reports r on r.id = a.report_id
+where r.district = 'Guntur' and a.reviewed_at is not null
+order by a.reviewed_at desc
+limit 5;</pre></div>
+<p>Check the decision, reviewer name and time. Restart FastAPI and reopen <b>Saved reports</b> to confirm persistence. No notification is sent.</p>
+</section>
+<section data-name="Help">
+<h1>Fix a problem by its symptom</h1>
+<p><b>psql missing</b> &nbsp; Install PostgreSQL Command Line Tools for Windows. If you selected a different installation directory, replace <code>$psql</code> with the full path to its <code>bin/psql.exe</code>.</p>
+<p><b>Certificate verification failed</b> &nbsp; Open Database Settings → SSL and download the certificate for your endpoint. Save it privately, for example at <code>C:/certificates/supabase-ca.crt</code>. For hosts signed by that CA use the file path in place of <code>system</code> in both the psql command and SUPABASE_DB_CA. Check that the host matches the Connect dialog. Direct database and pooler hosts can use different certificate chains.</p>
+<p><b>Role or schema already exists</b> &nbsp; Check that you are in the correct project. Run verify.sql first if setup was done previously. Avoid dropping or recreating existing tables.</p>
+<p><b>Local SQLite</b> &nbsp; Verify port 8074, the filename <code>.env</code> rather than <code>.env.txt</code>, the project folder and the server restart. Existing shell variables can override .env.</p>
+<p><b>401</b> &nbsp; Sign in again in the same browser profile at 127.0.0.1. <b>403</b> &nbsp; Check the UID, active role and exact origin including the port. <b>503</b> &nbsp; Check database connectivity, role password, certificate, seed counts and the Supabase Auth service.</p>
+<p><b>No reports</b> &nbsp; Seed data creates inputs. Opening the dashboard can create the first baseline. The Swagger simulation creates a separate report. Existing SQLite history stays on the laptop.</p>
+<h2>Official references</h2>
+<ul><li><a href="https://supabase.com/docs/guides/database/connecting-to-postgres">Supabase connection types</a></li><li><a href="https://supabase.com/docs/guides/getting-started/api-keys">Supabase publishable keys</a></li><li><a href="https://supabase.com/docs/guides/platform/ssl-enforcement">Certificate verification</a></li><li><a href="https://www.postgresql.org/docs/current/app-psql.html">PostgreSQL psql and password prompts</a></li></ul>
+</section>
+<footer><button id="back">← Back</button><button class="next" id="next">Next →</button></footer>
+</article></main>
+<script>
+const sections=[...document.querySelectorAll('section')],nav=document.querySelector('nav')
+const buttons=sections.map((section,i)=>{
+ const button=document.createElement('button')
+ button.innerHTML='<span>'+(i+1)+'</span>'+section.dataset.name
+ button.onclick=()=>show(i)
+ nav.appendChild(button)
+ return button
+})
+let page=0
+const back=document.getElementById('back'),next=document.getElementById('next')
+function show(i){
+ page=i
+ sections.forEach((s,n)=>{
+  s.classList.toggle('current',n===page)
+  if(n===page) buttons[n].setAttribute('aria-current','step')
+  else buttons[n].removeAttribute('aria-current')
+ })
+ document.getElementById('progress').textContent='Step '+(page+1)+' of '+sections.length
+ back.hidden=page===0
+ next.textContent=page===sections.length-1?'Back to start':sections[page+1].dataset.name+' →'
+ window.scrollTo(0,0)
+}
+back.onclick=()=>show(Math.max(0,page-1))
+next.onclick=()=>show((page+1)%sections.length)
+document.querySelectorAll('.block button').forEach(button=>button.onclick=async()=>{
+ const pre=button.closest('.block').querySelector('pre')
+ try{
+  await navigator.clipboard.writeText(pre.textContent)
+  button.textContent='Copied'
+ }catch{
+  const range=document.createRange()
+  range.selectNodeContents(pre)
+  const selection=window.getSelection()
+  selection.removeAllRanges()
+  selection.addRange(range)
+  button.textContent='Press Ctrl+C'
+ }
+ setTimeout(()=>button.textContent='Copy',3000)
+})
+document.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'})
+show(0)
+</script></body></html>

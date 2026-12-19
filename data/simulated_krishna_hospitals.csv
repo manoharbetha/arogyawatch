@@ -1,0 +1,3 @@
+as_of,facility,total_beds,occupied_beds,medicine_units,diagnostic_kits,staff_available,source
+2026-07-20,Krishna Demo 1,110,102,80,43,24,simulated
+2026-07-20,Krishna Demo 2,65,57,42,30,16,simulated

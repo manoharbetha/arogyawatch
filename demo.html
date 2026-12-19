@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ArogyaWatch AI · District health</title>
+  <link rel="stylesheet" href="/assets/dashboard.css">
+  <script type="module" src="/assets/dashboard.js"></script>
+</head>
+<body class="locked">
+<section id="loginPanel" class="panel">
+  <div class="brand"><span class="mark"></span>ArogyaWatch<span>AI</span></div>
+  <h1>District health workspace</h1>
+  <p id="loginStatus" role="status">Checking workspace access…</p>
+  <form id="loginForm" method="post" action="/api/v1/session" hidden>
+    <label>Email<input required type="email" name="email" autocomplete="username" maxlength="254"></label>
+    <label>Password<input required type="password" name="password" autocomplete="current-password" maxlength="512"></label>
+    <button class="primary" id="signIn" type="submit">Sign in</button>
+  </form>
+</section>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#dashboard"><span class="mark"></span>ArogyaWatch<span>AI</span></a>
+    <nav aria-label="Workspace">
+      <a href="#dashboard" data-icon="grid">Dashboard</a>
+      <a href="#reports" data-icon="file">Saved reports</a>
+      <a href="#alerts" data-icon="bell">Alert review <b id="pending" hidden></b></a>
+    </nav>
+    <a id="swaggerLink" class="docs" href="/docs" target="_blank" rel="noopener" data-icon="external">Swagger UI</a>
+  </div>
+</header>
+<main class="wrap">
+  <div id="account" hidden><span id="identity"></span><button id="signOut">Sign out</button></div>
+  <div id="message" role="status" hidden></div>
+  <div id="dashboard">
+    <div class="toolbar">
+      <div>
+        <div class="titleLine">
+          <h1><label id="districtTitle" class="picker">
+            <span id="districtName">Guntur district</span><span class="chevron"></span>
+            <select aria-label="Choose district" id="district"></select>
+          </label></h1>
+          <span class="sample">Simulated data</span>
+        </div>
+        <p id="period">Loading Andhra Pradesh data…</p>
+      </div>
+      <div class="buttons">
+        <button id="run" data-icon="refresh">Run analysis</button>
+        <button id="simulate" class="primary" data-icon="sliders">Simulate</button>
+      </div>
+    </div>
+    <div id="analysis" hidden>
+      <div id="context" hidden></div>
+      <div class="metrics" id="metrics"></div>
+      <div class="split">
+        <section class="panel mapPanel">
+          <div class="panelHead">
+            <h2>District map</h2>
+            <select id="layer" aria-label="Map layer">
+              <option value="risk">Highest risk</option>
+              <option value="rain">Rainfall</option>
+              <option value="beds">Available beds</option>
+            </select>
+          </div>
+          <div id="map">
+            <canvas id="region" aria-label="Andhra Pradesh and surrounding states"></canvas>
+            <div id="pins"></div>
+            <div class="zoom">
+              <button id="zoomIn" aria-label="Zoom in">+</button>
+              <button id="zoomOut" aria-label="Zoom out">−</button>
+              <button id="reset" aria-label="Reset map" data-icon="locate"></button>
+            </div>
+            <a class="credit" href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>
+          </div>
+          <div class="mapFoot" id="legend"></div>
+        </section>
+        <section class="panel riskPanel">
+          <div class="panelHead">
+            <h2>Disease risk</h2><span class="sub">Index out of 100</span>
+          </div>
+          <div id="scores"></div>
+          <button class="textButton" id="how" data-icon="info">How scores are calculated</button>
+        </section>
+      </div>
+      <div class="split">
+        <section class="panel">
+          <div class="panelHead"><h2>Weekly case trends</h2><select id="trend" aria-label="Disease trend"></select></div>
+          <div id="chart"></div>
+          <div id="caseList" class="scroll"></div>
+        </section>
+        <section class="panel">
+          <div class="panelHead"><h2>Hospital readiness</h2><span class="sub">7-day estimate</span></div>
+          <div id="capacity"></div>
+          <div id="needs" class="scroll"></div>
+          <button id="demand" class="textButton" data-icon="info">Demand assumptions</button>
+        </section>
+      </div>
+      <section class="panel">
+        <div class="panelHead"><h2>Weather history</h2><button id="live" data-icon="cloud">Live forecast</button></div>
+        <div id="weather"></div>
+      </section>
+      <section class="panel">
+        <div class="panelHead"><h2>Actions for review</h2><button class="primary" id="reviewThis" data-icon="bell">Review alerts</button></div>
+        <div class="scroll" id="actions"></div>
+      </section>
+      <details class="panel"><summary id="anomalyTitle">Data checks</summary><div id="anomalies"></div></details>
+      <details class="panel"><summary id="traceTitle">Workflow execution</summary><div class="scroll" id="trace"></div></details>
+      <div class="endline"><span class="sub" id="savedInfo"></span>
+        <div class="buttons">
+          <button id="download" data-icon="download">Download JSON</button>
+          <button id="print" data-icon="file">Print report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="library" hidden>
+    <div class="toolbar">
+      <div><h1 id="libraryTitle"></h1><p id="libraryInfo"></p></div>
+      <div class="buttons">
+        <select id="districtFilter" aria-label="Filter by district"></select>
+        <select id="statusFilter" aria-label="Filter review status">
+          <option value="pending">Pending</option><option value="approved">Approved</option>
+          <option value="dismissed">Dismissed</option><option value="">All decisions</option>
+        </select>
+      </div>
+    </div>
+    <div id="focusReport" hidden></div>
+    <div class="panel scroll" id="records"></div>
+  </div>
+  <footer><span id="storage">Local demonstration</span> · Simulated health records · Prototype indices require human review</footer>
+</main>
+<dialog id="dialog" aria-labelledby="modalTitle">
+  <div class="panelHead"><h2 id="modalTitle"></h2><button id="close" aria-label="Close dialog">×</button></div>
+  <div id="modalContent"></div>
+  <p id="modalError" role="alert" hidden></p>
+</dialog>
+</body>
+</html>

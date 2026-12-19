@@ -1,0 +1,3 @@
+as_of,facility,total_beds,occupied_beds,medicine_units,diagnostic_kits,staff_available,source
+2026-07-20,Demo A,100,79,90,45,30,simulated
+2026-07-20,Demo B,60,50,62,32,21,simulated

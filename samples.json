@@ -1,0 +1,72 @@
+{
+  "Guntur": {
+    "temperature_c": 36,
+    "humidity_pct": 62,
+    "rain_mm": 0,
+    "daily_rain_mm": [
+      0,
+      2,
+      4,
+      0,
+      1,
+      0,
+      3
+    ]
+  },
+  "Krishna": {
+    "temperature_c": 32,
+    "humidity_pct": 75,
+    "rain_mm": 1,
+    "daily_rain_mm": [
+      1,
+      3,
+      7,
+      2,
+      0,
+      1,
+      0
+    ]
+  },
+  "Visakhapatnam": {
+    "temperature_c": 30,
+    "humidity_pct": 84,
+    "rain_mm": 2,
+    "daily_rain_mm": [
+      2,
+      5,
+      12,
+      4,
+      2,
+      0,
+      1
+    ]
+  },
+  "Kurnool": {
+    "temperature_c": 41,
+    "humidity_pct": 43,
+    "rain_mm": 0,
+    "daily_rain_mm": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "Nellore": {
+    "temperature_c": 34,
+    "humidity_pct": 72,
+    "rain_mm": 1,
+    "daily_rain_mm": [
+      1,
+      3,
+      0,
+      2,
+      4,
+      1,
+      0
+    ]
+  }
+}

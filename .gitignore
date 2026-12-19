@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/*.sqlite3*
+.vscode/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.log
+supabase/.temp/
+*.dump

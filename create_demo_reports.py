@@ -15,4 +15,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:
+        if database.pool.cache_info().currsize:
+            database.pool().close()
+            database.pool.cache_clear()

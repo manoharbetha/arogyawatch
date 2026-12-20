@@ -56,6 +56,11 @@ def summarize(payload, cold, hot):
     daily = payload["daily"]
     if any(len(daily[key]) != 7 for key in ["time", *DAILY]):
         raise ValueError("Incomplete week")
+    # A seven-day total requires seven distinct, consecutive calendar dates.
+    start = date.fromisoformat(daily["time"][0])
+    expected_dates = [(start + timedelta(days=i)).isoformat() for i in range(7)]
+    if daily["time"] != expected_dates:
+        raise ValueError("Forecast dates must cover seven consecutive days")
     days = []
     for day, low, high, amount in zip(daily["time"], *(daily[k] for k in DAILY)):
         if not all(math.isfinite(x) for x in (low, high, amount)) or low > high or amount < 0:
@@ -79,7 +84,7 @@ def get_weather(district: District, mode: Literal["live", "simulated"] = "live",
     try:
         payload = fetch(district) if mode == "live" else sample(district)
         result = summarize(payload, cold_c, hot_c)
-    except (httpx.HTTPError, KeyError, TypeError, ValueError):
+    except (httpx.HTTPError, KeyError, TypeError, ValueError, OverflowError):
         source = "simulated"
         reason = "Open-Meteo unavailable or response incomplete"
         result = summarize(sample(district), cold_c, hot_c)
